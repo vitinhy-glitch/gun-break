@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      # 1. Baixa o código do repositório
+      # 1. Baixa o código
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -22,7 +22,15 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      # 3. Configura SDKMAN com as variáveis corretas para evitar erro de permissão
+      # 3. Debug: Mostra a estrutura de pastas para identificar onde está o projeto
+      - name: List directory structure
+        run: |
+          echo "Conteúdo da raiz:"
+          ls -la
+          echo "Procurando settings.gradle..."
+          find . -name "settings.gradle*" -type f
+
+      # 4. Configura SDKMAN e instala Gradle
       - name: Install SDKMAN and Gradle
         run: |
           export SDKMAN_DIR="$HOME/.sdkman"
@@ -31,13 +39,35 @@ jobs:
           sdk install gradle 8.0
           gradle --version
 
-      # 4. Roda o build apontando para a raiz do projeto (-p .) e especificando o módulo (:app)
+      # 5. Encontra a pasta raiz do projeto Android e roda o build
       - name: Build APK
-        run: gradle -p . :app:assembleRelease --no-daemon
+        run: |
+          # Tenta encontrar o settings.gradle mais próximo da raiz (ignorando pastas como .git)
+          SETTINGS_FILE=$(find . -path "./.git" -prune -o -name "settings.gradle*" -print -quit)
+          
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "ERRO: settings.gradle não encontrado!"
+            exit 1
+          fi
 
-      # 5. Faz upload do APK gerado para você baixar
+          # Pega o diretório pai desse arquivo
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          
+          echo "Projeto encontrado no diretório: $PROJECT_DIR"
+          
+          # Muda para esse diretório e roda o build
+          cd "$PROJECT_DIR"
+          
+          # Lista o conteúdo para confirmar
+          ls -la
+          
+          # Roda o gradle apontando para essa pasta específica
+          gradle assembleRelease --no-daemon
+
+      # 6. Faz upload do APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: free-fire-hack-apk
+          # Ajuste o caminho se necessário, mas geralmente fica na pasta app/build/outputs...
+          # Se o projeto estiver em outra pasta, ajuste o path abaixo:
           path: app/build/outputs/apk/release/*.apk
