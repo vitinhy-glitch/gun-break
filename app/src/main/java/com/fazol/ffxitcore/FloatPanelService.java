@@ -1,23 +1,21 @@
 package com.fazol.ffxitcore;
 
 import android.app.Service;
-import android.content.Context;
 import android.content.Intent;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.IBinder;
-import android.provider.Settings;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.LinearLayout; // Importação necessária para corrigir o erro anterior
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 public class FloatPanelService extends Service {
 
     private WindowManager windowManager;
-    private View floatView;
+    private View floatView; // Variável corrigida
     
     // Declare explicitamente como LinearLayout para permitir addView sem erro de conversão
     private LinearLayout mainLayout; 
@@ -76,8 +74,13 @@ public class FloatPanelService extends Service {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        if (windowManager != null && floatView != null) {
-            windowManager.removeView(floatView);
+        // Correção: Usa mainLayout em vez de floatView para evitar NullPointerException
+        if (windowManager != null && mainLayout != null) {
+            try {
+                windowManager.removeView(mainLayout);
+            } catch (Exception e) {
+                // Ignora erro se já foi removido
+            }
         }
     }
 }
