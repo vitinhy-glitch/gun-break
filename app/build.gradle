@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.example.gunbreak' // Mude para o pacote real do seu app se diferente
+    namespace 'com.example.gunbreak' // Mude para o seu pacote real se tiver
     compileSdk 34
 
     defaultConfig {
@@ -27,5 +27,5 @@ android {
 }
 
 dependencies {
-    // Adicione suas dependências aqui
+    // Suas dependências aqui
 }
