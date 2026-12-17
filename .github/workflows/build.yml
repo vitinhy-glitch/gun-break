@@ -22,15 +22,18 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      # 3. Instalar o Gradle automaticamente (já que não temos gradlew)
+      # 3. Instalar Gradle via SDKMAN ou direct download (sem precisar do gradlew do projeto)
       - name: Install Gradle
-        uses: gradle/gradle-build-action@v2
+        run: |
+          curl -s "https://get.sdkman.io" | bash
+          source "/root/.sdkman/bin/sdkman-init.sh"
+          sdk install gradle 8.0
+          gradle --version
 
-      # 4. Rodar o build
-      # Nota: Assumimos que seu módulo principal se chama 'app'. 
-      # Se for outro nome, mude 'app:assembleRelease' para 'nome-do-modulo:assembleRelease'
+      # 4. Rodar o build usando o gradle instalado globalmente
+      # Usamos 'gradle' em vez de './gradlew'
       - name: Build APK
-        run: ./gradlew app:assembleRelease --no-daemon
+        run: gradle app:assembleRelease --no-daemon
 
       # 5. Upload do APK gerado
       - name: Upload APK
