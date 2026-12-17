@@ -1,4 +1,4 @@
-package com.fazol.fixitcore;
+package com.fazol.ffxitcore;
 
 import android.content.Intent;
 import android.os.Bundle;
