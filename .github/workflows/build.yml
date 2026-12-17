@@ -41,8 +41,8 @@ jobs:
           gradle --version
 
       # 4. Rodar o build usando o gradle instalado globalmente
-      - name: Build APK
-        run: gradle app:assembleRelease --no-daemon
+            - name: Build APK
+        run: gradle -p . :app:assembleRelease --no-daemon
 
       # 5. Upload do APK gerado
       - name: Upload APK
