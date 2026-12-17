@@ -22,27 +22,43 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      # 3. Encontra onde está o projeto Android automaticamente
-      - name: Find Project Root
-        id: find_root
+      # 3. Debug: Mostra TODOS os arquivos e pastas para você ver onde está o erro
+      - name: List all files
         run: |
-          # Procura por settings.gradle ou settings.gradle.kts em qualquer lugar (exceto .git)
+          echo "=== Conteúdo da Raiz (/home/runner/work/gun-break/gun-break) ==="
+          ls -laR .
+          
+          echo "=== Procurando por qualquer arquivo gradle ==="
+          find . -type f -name "*gradle*" -o -name "*.kts"
+
+      # 4. Tenta identificar a pasta do projeto
+      - name: Identify Project Directory
+        id: identify_dir
+        run: |
+          # Tenta achar settings.gradle primeiro
           SETTINGS=$(find . -path "./.git" -prune -o -name "settings.gradle*" -print -quit)
           
-          if [ -z "$SETTINGS" ]; then
-            echo "Não foi encontrado nenhum settings.gradle!"
-            exit 1
+          if [ ! -z "$SETTINGS" ]; then
+            PROJECT_DIR=$(dirname "$SETTINGS")
+            echo "Encontrado via settings.gradle: $PROJECT_DIR"
+          else
+            # Se não achou settings, verifica se existe uma pasta 'app' com build.gradle
+            if [ -d "app" ] && [ -f "app/build.gradle" ]; then
+              PROJECT_DIR="app"
+              echo "Projeto encontrado na pasta 'app' (sem settings.gradle)"
+            elif [ -d "app" ] && [ -f "app/build.gradle.kts" ]; then
+              PROJECT_DIR="app"
+              echo "Projeto encontrado na pasta 'app' (Kotlin DSL)"
+            else
+              echo "NENHUM PROJETO ANDROID ENCONTRADO!"
+              exit 1
+            fi
           fi
           
-          # Pega o diretório pai desse arquivo
-          PROJECT_DIR=$(dirname "$SETTINGS")
-          echo "Projeto encontrado em: $PROJECT_DIR"
           echo "project_dir=$PROJECT_DIR" >> $GITHUB_OUTPUT
-          
-          # Mostra o que tem nessa pasta para debug
-          ls -la "$PROJECT_DIR"
+          echo "Diretório alvo: $PROJECT_DIR"
 
-      # 4. Configura SDKMAN e instala Gradle
+      # 5. Configura SDKMAN e instala Gradle
       - name: Install SDKMAN and Gradle
         run: |
           export SDKMAN_DIR="$HOME/.sdkman"
@@ -51,16 +67,19 @@ jobs:
           sdk install gradle 8.0
           gradle --version
 
-      # 5. Roda o build na pasta correta
+      # 6. Roda o build na pasta identificada
       - name: Build APK
         run: |
-          cd ${{ steps.find_root.outputs.project_dir }}
+          cd ${{ steps.identify_dir.outputs.project_dir }}
+          
+          # Lista o conteúdo final para confirmar
+          ls -la
+          
+          # Tenta rodar o assembleRelease
           gradle assembleRelease --no-daemon
 
-      # 6. Faz upload do APK
+      # 7. Faz upload do APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          # O caminho do APK pode variar dependendo da estrutura, 
-          # mas geralmente fica relativo à pasta onde o build foi executado.
           path: app/build/outputs/apk/release/*.apk
