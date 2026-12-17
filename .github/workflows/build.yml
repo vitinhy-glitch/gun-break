@@ -22,16 +22,25 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      # 3. Instalar Gradle via SDKMAN ou direct download (sem precisar do gradlew do projeto)
-      - name: Install Gradle
+      # 3. Instalar SDKMAN e Gradle com permissões corretas
+      - name: Install SDKMAN and Gradle
         run: |
+          # Exporta o diretório para o HOME do runner (evita erro de permissão em /root)
+          export SDKMAN_DIR="$HOME/.sdkman"
+          
+          # Baixa e instala o SDKMAN
           curl -s "https://get.sdkman.io" | bash
-          source "/root/.sdkman/bin/sdkman-init.sh"
+          
+          # Carrega o SDKMAN no shell atual
+          source "$HOME/.sdkman/bin/sdkman-init.sh"
+          
+          # Instala o Gradle versão 8.0
           sdk install gradle 8.0
+          
+          # Verifica se instalou
           gradle --version
 
       # 4. Rodar o build usando o gradle instalado globalmente
-      # Usamos 'gradle' em vez de './gradlew'
       - name: Build APK
         run: gradle app:assembleRelease --no-daemon
 
