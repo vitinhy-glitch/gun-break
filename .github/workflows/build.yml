@@ -11,31 +11,28 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      # 1. Checkout do código
+      # 1. Baixar o código
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Configurar Java (Necessário para o Gradle)
+      # 2. Instalar Java 17
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      # 3. Garantir permissão de execução para o gradlew (Solução do seu erro)
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
+      # 3. Instalar o Gradle automaticamente (já que não temos gradlew)
+      - name: Install Gradle
+        uses: gradle/gradle-build-action@v2
 
-      # 4. Dar permissão ao wrapper do Gradle também
-      - name: Make gradle wrapper executable
-        run: chmod +x gradle/wrapper/gradle-wrapper.jar || true
-
-      # 5. Rodar o build do Gradle
-      # Substitua 'assembleRelease' por 'assembleDebug' se quiser testar rápido sem assinatura
+      # 4. Rodar o build
+      # Nota: Assumimos que seu módulo principal se chama 'app'. 
+      # Se for outro nome, mude 'app:assembleRelease' para 'nome-do-modulo:assembleRelease'
       - name: Build APK
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew app:assembleRelease --no-daemon
 
-      # 6. Upload do APK gerado
+      # 5. Upload do APK gerado
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
