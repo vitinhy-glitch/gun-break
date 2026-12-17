@@ -1,4 +1,4 @@
-name: Build Free Fire Hack APK
+name: Build Free Fire APK
 
 on:
   push:
@@ -11,40 +11,31 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      # 1. Baixar o código
+      # 1. Baixa o código do repositório
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Instalar Java 17
+      # 2. Instala Java 17
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      # 3. Instalar SDKMAN e Gradle com permissões corretas
+      # 3. Configura SDKMAN com as variáveis corretas para evitar erro de permissão
       - name: Install SDKMAN and Gradle
         run: |
-          # Exporta o diretório para o HOME do runner (evita erro de permissão em /root)
           export SDKMAN_DIR="$HOME/.sdkman"
-          
-          # Baixa e instala o SDKMAN
           curl -s "https://get.sdkman.io" | bash
-          
-          # Carrega o SDKMAN no shell atual
           source "$HOME/.sdkman/bin/sdkman-init.sh"
-          
-          # Instala o Gradle versão 8.0
           sdk install gradle 8.0
-          
-          # Verifica se instalou
           gradle --version
 
-      # 4. Rodar o build usando o gradle instalado globalmente
-            - name: Build APK
+      # 4. Roda o build apontando para a raiz do projeto (-p .) e especificando o módulo (:app)
+      - name: Build APK
         run: gradle -p . :app:assembleRelease --no-daemon
 
-      # 5. Upload do APK gerado
+      # 5. Faz upload do APK gerado para você baixar
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
