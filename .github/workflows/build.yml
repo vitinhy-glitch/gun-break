@@ -22,63 +22,30 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      # 3. Debug: Mostra TODOS os arquivos e pastas para você ver onde está o erro
-      - name: List all files
-        run: |
-          echo "=== Conteúdo da Raiz (/home/runner/work/gun-break/gun-break) ==="
-          ls -laR .
-          
-          echo "=== Procurando por qualquer arquivo gradle ==="
-          find . -type f -name "*gradle*" -o -name "*.kts"
-
-      # 4. Tenta identificar a pasta do projeto
-      - name: Identify Project Directory
-        id: identify_dir
-        run: |
-          # Tenta achar settings.gradle primeiro
-          SETTINGS=$(find . -path "./.git" -prune -o -name "settings.gradle*" -print -quit)
-          
-          if [ ! -z "$SETTINGS" ]; then
-            PROJECT_DIR=$(dirname "$SETTINGS")
-            echo "Encontrado via settings.gradle: $PROJECT_DIR"
-          else
-            # Se não achou settings, verifica se existe uma pasta 'app' com build.gradle
-            if [ -d "app" ] && [ -f "app/build.gradle" ]; then
-              PROJECT_DIR="app"
-              echo "Projeto encontrado na pasta 'app' (sem settings.gradle)"
-            elif [ -d "app" ] && [ -f "app/build.gradle.kts" ]; then
-              PROJECT_DIR="app"
-              echo "Projeto encontrado na pasta 'app' (Kotlin DSL)"
-            else
-              echo "NENHUM PROJETO ANDROID ENCONTRADO!"
-              exit 1
-            fi
-          fi
-          
-          echo "project_dir=$PROJECT_DIR" >> $GITHUB_OUTPUT
-          echo "Diretório alvo: $PROJECT_DIR"
-
-      # 5. Configura SDKMAN e instala Gradle
-      - name: Install SDKMAN and Gradle
+      # 3. Tenta usar o wrapper se existir, senão instala o gradle globalmente
+      - name: Setup Gradle
+        uses: gradle/gradle-build-action@v2
+        
+      # Se o wrapper não existir no repo, instalamos o gradle manualmente
+      - name: Install Gradle if missing
         run: |
           export SDKMAN_DIR="$HOME/.sdkman"
           curl -s "https://get.sdkman.io" | bash
           source "$HOME/.sdkman/bin/sdkman-init.sh"
           sdk install gradle 8.0
-          gradle --version
 
-      # 6. Roda o build na pasta identificada
+      # 4. Roda o build na pasta 'app'
       - name: Build APK
         run: |
-          cd ${{ steps.identify_dir.outputs.project_dir }}
-          
-          # Lista o conteúdo final para confirmar
-          ls -la
-          
-          # Tenta rodar o assembleRelease
-          gradle assembleRelease --no-daemon
+          cd app
+          # Tenta usar o wrapper primeiro, se não tiver, usa o gradle global
+          if [ -f "../gradlew" ]; then
+             ../gradlew assembleRelease --no-daemon
+          else
+             gradle assembleRelease --no-daemon
+          fi
 
-      # 7. Faz upload do APK
+      # 5. Faz upload do APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
