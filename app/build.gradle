@@ -3,29 +3,56 @@ plugins {
 }
 
 android {
-    namespace 'com.example.gunbreak' // Mude para o seu pacote real se tiver
+    namespace 'com.fazol.ffxitcore' // 🔴 Mude para o seu pacote real se diferente
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.example.gunbreak"
+        applicationId "com.fazol.ffxitcore" // 🔴 Mude para o seu package ID real
         minSdk 21
         targetSdk 34
         versionCode 1
         versionName "1.0"
+
+        // Opcional: Se seu app usa Native libs, descomente abaixo:
+        // ndk {
+        //     abiFilters 'armeabi-v7a', 'arm64-v8a'
+        // }
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled false // Defina true se quiser ofuscar o código
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+    
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    
+    // Opcional: Para permitir uso de bibliotecas antigas (caso dê erro de legacy)
+    /*
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE', 'META-INF/LICENSE.txt', 'META-INF/license.txt', 'META-INF/NOTICE', 'META-INF/NOTICE.txt', 'META-INF/NOTICE.txt', 'META-INF/notice.txt']
+        }
+    }
+    */
 }
 
 dependencies {
-    // Suas dependências aqui
+    // 👇 ADICIONE AQUI A DEPENDÊNCIA QUE ESTÁ FALTANDO
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    
+    // Material Design (Recomendado para botões e layouts modernos)
+    implementation 'com.google.android.material:material:1.11.0'
+    
+    // AndroidX Core (Opcional, mas útil)
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    
+    // Se você usa Service ou outras features específicas, adicione aqui.
+    // Exemplo:
+    // implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
 }
