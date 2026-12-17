@@ -1,39 +1,44 @@
 package com.fazol.ffxitcore;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity; // Importação necessária
+import androidx.appcompat.app.AppCompatActivity;
 
-public class MainActivity extends AppCompatActivity { // Herança CORRETA
+public class MainActivity extends AppCompatActivity {
 
     private EditText keyInput;
     private Button startBtn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState); // Método necessário
+        super.onCreate(savedInstanceState);
         
-        // Agora o R.layout.activity_main será reconhecido
-        setContentView(R.layout.activity_main); 
-        
-        keyInput = findViewById(R.id.etKey);
-        startBtn = findViewById(R.id.btnStart);
-
-        startBtn.setOnClickListener(v -> {
-            String key = keyInput.getText().toString();
+        // 1. Tenta carregar o layout principal
+        try {
+            setContentView(R.layout.activity_main);
             
-            if (key.equals("SUA_CHAVE_AQUI")) { // Verifique sua lógica de chave
-                Toast.makeText(MainActivity.this, "Chave Aceita! Iniciando...", Toast.LENGTH_SHORT).show();
-                
-                Intent intent = new Intent(MainActivity.this, FloatPanelService.class);
-                startForegroundService(intent);
-                finish();
-            } else {
-                Toast.makeText(MainActivity.this, "Chave Inválida", Toast.LENGTH_SHORT).show();
+            // 2. Inicializa os botões
+            keyInput = findViewById(R.id.etKey);
+            startBtn = findViewById(R.id.btnStart);
+
+            if (startBtn != null) {
+                startBtn.setOnClickListener(v -> {
+                    String key = keyInput.getText().toString();
+                    
+                    if (key.equals("SUA_CHAVE_AQUI")) {
+                        Toast.makeText(MainActivity.this, "Chave Aceita!", Toast.LENGTH_SHORT).show();
+                        // finish(); 
+                    } else {
+                        Toast.makeText(MainActivity.this, "Chave Inválida", Toast.LENGTH_SHORT).show();
+                    }
+                });
             }
-        });
+            
+        } catch (Exception e) {
+            // Se der erro aqui, mostra na tela ao invés de fechar
+            Toast.makeText(this, "Erro Crítico: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 }
