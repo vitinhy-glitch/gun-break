@@ -3,22 +3,15 @@ plugins {
 }
 
 android {
-    namespace 'com.fazol.ffxitcore'
+    namespace 'com.example.gunbreak' // Mude para o pacote real do seu app se diferente
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.fazol.ffxitcore"
-        minSdk 24 // Free Fire requer Android 7+
+        applicationId "com.example.gunbreak"
+        minSdk 21
         targetSdk 34
         versionCode 1
         versionName "1.0"
-        
-        externalNativeBuild {
-            cmake {
-                cppFlags ""
-                arguments '-DANDROID_STL=c++_static' 
-            }
-        }
     }
 
     buildTypes {
@@ -27,22 +20,12 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
-    
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
-
-    externalNativeBuild {
-        cmake {
-            path file('src/main/jni/CMakeLists.txt')
-            version '3.22.1'
-        }
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 }
 
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.9.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    // Adicione suas dependências aqui
 }
